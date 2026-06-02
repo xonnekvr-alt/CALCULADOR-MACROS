@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Proteínas de Lorenzo</title>
+<style>
+    /* =========================================
+       RESETEO Y VARIABLES
+       ========================================= */
+    :root {
+        --bg-color: #050505;
+        --card-bg: #121212;
+        --card-light: #1c1c1c;
+        --border-color: #1f1f1f;
+        --accent: #f53a25;   
+        --accent-dark: rgba(245, 58, 37, 0.1);
+        --accent-border: rgba(245, 58, 37, 0.3);
+        --text-main: #ffffff;
+        --text-muted: #888888;
+        --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: var(--font-family);
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        background-color: var(--bg-color);
+        color: var(--text-main);
+        display: flex;
+        justify-content: center;
+        padding: 0;
+        min-height: 100vh;
+    }
+
+    .app-container {
+        width: 100%;
+        max-width: 420px;
+        padding: 30px 20px 50px 20px;
+    }
+
+    /* =========================================
+       CABECERA
+       ========================================= */
+    .header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .badge {
+        display: inline-block;
+        background-color: #222222;
+        color: #999999;
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        padding: 6px 14px;
+        border-radius: 20px;
+        margin-bottom: 20px;
+    }
+
+    h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1.1;
+        margin-bottom: 12px;
+    }
+
+    h1 span {
+        color: var(--accent);
+    }
+
+    .subtitle {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        line-height: 1.4;
+        padding: 0 10px;
+    }
+
+    /* =========================================
+       COMPONENTES DE ENTRADA
+       ========================================= */
+    .section-title {
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+        margin-top: 30px;
+        display: block;
+    }
+
+    .weight-card {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 20px;
+    }
+
+    .weight-display {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 20px;
+    }
+
+    .weight-number {
+        font-size: 2.5rem;
+        font-weight: 600;
+    }
+
+    .weight-unit {
+        font-size: 1.1rem;
+        color: var(--text-muted);
+        font-weight: 500;
+    }
+
+    .slider-wrapper {
+        width: 100%;
+        padding-bottom: 10px;
+    }
+
+    input[type="range"] {
+        -webkit-appearance: none;
+        width: 100%;
+        height: 4px;
+        background: transparent;
+        border-radius: 2px;
+        outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #ffffff;
+        border: 5px solid var(--accent);
+        cursor: pointer;
+        box-shadow: 0 0 8px rgba(0,0,0,0.5);
+    }
+
+    .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .btn-option {
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 16px;
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .btn-option.center {
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        color: var(--text-main);
+    }
+
+    .btn-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--text-main);
+        margin-bottom: 4px;
+    }
+
+    .btn-sub {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        font-weight: 500;
+    }
+
+    .btn-option.active {
+        background-color: var(--accent);
+        border-color: var(--accent);
+    }
+
+    .btn-option.active .btn-title {
+        color: #ffffff;
+    }
+
+    .btn-option.active .btn-sub {
+        color: rgba(255, 255, 255, 0.85);
+    }
+
+    hr.divider {
+        border: none;
+        height: 1px;
+        background-color: #222222;
+        margin: 35px 0 25px 0;
+    }
+
+    .btn-calculate {
+        width: 100%;
+        background-color: var(--accent);
+        color: #ffffff;
+        border: none;
+        border-radius: 14px;
+        padding: 18px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.2s;
+    }
+
+    .btn-calculate:active {
+        opacity: 0.8;
+    }
+
+    /* =========================================
+       NUEVA SECCIÓN DE RESULTADOS
+       ========================================= */
+    .results-container {
+        display: none;
+        margin-top: 40px;
+        animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-block {
+        margin-bottom: 35px;
+    }
+
+    .res-header {
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .res-main-value {
+        font-size: 3.5rem;
+        font-weight: 800;
+        color: var(--accent);
+        line-height: 1;
+        letter-spacing: -1px;
+    }
+
+    .res-subtitle {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        margin-top: 5px;
+        margin-bottom: 20px;
+    }
+
+    .macro-card {
+        background-color: var(--card-light);
+        border-radius: 14px;
+        padding: 20px 15px;
+    }
+
+    .macro-card .val {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 5px;
+    }
+
+    .macro-card .desc {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        line-height: 1.3;
+    }
+
+    /* Caja de Consejo */
+    .tip-box {
+        background-color: var(--accent-dark);
+        border: 1px solid var(--accent-border);
+        border-radius: 14px;
+        padding: 20px;
+        margin-top: 15px;
+        font-size: 0.85rem;
+        color: #d1d1d1;
+        line-height: 1.5;
+    }
+
+    .tip-box strong {
+        color: var(--accent);
+    }
+
+    /* Footer / CTA */
+    .footer-cta {
+        text-align: center;
+        margin-top: 50px;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        line-height: 1.6;
+    }
+
+    .footer-cta a {
+        display: inline-block;
+        margin-top: 5px;
+        color: var(--accent);
+        font-weight: 700;
+        text-decoration: underline;
+        text-decoration-color: var(--accent);
+        text-underline-offset: 4px;
+    }
+
+</style>
+</head>
+<body>
+
+<div class="app-container">
+
+    <div class="header">
+        <span class="badge">BY LORENZO BEZAMA</span>
+        <h1>Calcula tu<br><span>proteína diaria</span></h1>
+        <p class="subtitle">Descubre exactamente cuánta proteína y carbohidratos necesitas según la ciencia deportiva actual.</p>
+    </div>
+
+    <span class="section-title">TU PESO ACTUAL</span>
+    <div class="weight-card">
+        <div class="weight-display">
+            <span class="weight-number" id="weightDisplay">70</span>
+            <span class="weight-unit">kg</span>
+        </div>
+        <div class="slider-wrapper">
+            <input type="range" id="weightSlider" min="40" max="140" value="70">
+        </div>
+    </div>
+
+    <span class="section-title">TU OBJETIVO PRINCIPAL</span>
+    <div class="grid-2">
+        <button class="btn-option center active" data-group="objective" data-val="muscle">
+            💪 Ganar músculo
+        </button>
+        <button class="btn-option center" data-group="objective" data-val="fatloss">
+            🔥 Bajar grasa
+        </button>
+    </div>
+
+    <span class="section-title">TIEMPO ENTRENANDO</span>
+    <div class="grid-2">
+        <button class="btn-option active" data-group="experience" data-val="beginner">
+            <span class="btn-title">Principiante</span>
+            <span class="btn-sub">Menos de 1 año</span>
+        </button>
+        <button class="btn-option" data-group="experience" data-val="intermediate">
+            <span class="btn-title">Intermedio</span>
+            <span class="btn-sub">1 a 3 años</span>
+        </button>
+        <button class="btn-option" data-group="experience" data-val="advanced">
+            <span class="btn-title">Avanzado</span>
+            <span class="btn-sub">3 a 6 años</span>
+        </button>
+        <button class="btn-option" data-group="experience" data-val="athlete">
+            <span class="btn-title">Atleta</span>
+            <span class="btn-sub">Más de 6 años</span>
+        </button>
+    </div>
+
+    <span class="section-title">SESIONES POR SEMANA</span>
+    <div class="grid-2">
+        <button class="btn-option active" data-group="sessions" data-val="2">
+            <span class="btn-title">2 días</span>
+            <span class="btn-sub">Actividad ligera</span>
+        </button>
+        <button class="btn-option" data-group="sessions" data-val="3">
+            <span class="btn-title">3 días</span>
+            <span class="btn-sub">Frecuencia moderada</span>
+        </button>
+        <button class="btn-option" data-group="sessions" data-val="5">
+            <span class="btn-title">4–5 días</span>
+            <span class="btn-sub">Alta frecuencia</span>
+        </button>
+        <button class="btn-option" data-group="sessions" data-val="6">
+            <span class="btn-title">6+ días</span>
+            <span class="btn-sub">Volumen máximo</span>
+        </button>
+    </div>
+
+    <hr class="divider">
+
+    <button class="btn-calculate" onclick="calculateMacros()">
+        Calcular mis macros &rarr;
+    </button>
+
+    <div class="results-container" id="resultsContainer">
+        
+        <div class="result-block">
+            <div class="res-header">TU OBJETIVO DIARIO</div>
+            <div class="res-main-value"><span id="protMain">141–165</span>g</div>
+            <div class="res-subtitle">de proteína al día</div>
+            
+            <div class="grid-2">
+                <div class="macro-card">
+                    <div class="val"><span id="protMin">141</span>g</div>
+                    <div class="desc" id="protMinDesc">mínimo para recuperación muscular</div>
+                </div>
+                <div class="macro-card">
+                    <div class="val"><span id="protMax">165</span>g</div>
+                    <div class="desc" id="protMaxDesc">óptimo para crecimiento máximo</div>
+                </div>
+            </div>
+            
+            <div class="tip-box">
+                <strong>Consejo de Lorenzo:</strong> Distribuye tu proteína en 4-5 comidas al día. Tu cuerpo aprovecha mejor porciones de 30-40g. Prioriza pollo, huevos, carne y claras para llegar a tu objetivo.
+            </div>
+        </div>
+
+        <div class="result-block" style="margin-top: 45px;">
+            <div class="res-header">CARBOHIDRATOS RECOMENDADOS</div>
+            <div class="res-main-value" style="color: #ffffff;"><span id="carbMain">210–280</span>g</div>
+            <div class="res-subtitle">para rendir en tus entrenamientos</div>
+            
+            <div class="grid-2">
+                <div class="macro-card">
+                    <div class="val"><span id="carbMin">210</span>g</div>
+                    <div class="desc">días de descanso o actividad ligera</div>
+                </div>
+                <div class="macro-card">
+                    <div class="val"><span id="carbMax">280</span>g</div>
+                    <div class="desc">días de entrenamiento intenso</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-cta">
+            ¿Quieres un plan completo personalizado?<br>
+            Escríbeme la palabra <strong>"CAMBIO"</strong> en Instagram<br>
+            <a href="#">@pyro_lorenzo</a>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    // 1. Slider Visuals
+    const weightSlider = document.getElementById('weightSlider');
+    const weightDisplay = document.getElementById('weightDisplay');
+
+    function updateSliderFill() {
+        const val = weightSlider.value;
+        const min = weightSlider.min;
+        const max = weightSlider.max;
+        const percentage = ((val - min) / (max - min)) * 100;
+        weightDisplay.textContent = val;
+        weightSlider.style.background = `linear-gradient(to right, var(--accent) 0%, var(--accent) ${percentage}%, #333333 ${percentage}%, #333333 100%)`;
+    }
+
+    updateSliderFill();
+    weightSlider.addEventListener('input', updateSliderFill);
+
+    // 2. Buttons Logic
+    const allButtons = document.querySelectorAll('.btn-option');
+    allButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const groupName = this.getAttribute('data-group');
+            document.querySelectorAll(`.btn-option[data-group="${groupName}"]`).forEach(btn => {
+                btn.classList.remove('active');
+            });
+            this.classList.add('active');
+        });
+    });
+
+    // 3. Calculadora Científica
+    function calculateMacros() {
+        const weight = parseFloat(weightSlider.value);
+        
+        const objective = document.querySelector('.btn-option[data-group="objective"].active').getAttribute('data-val');
+        const experience = document.querySelector('.btn-option[data-group="experience"].active').getAttribute('data-val');
+        const sessions = parseInt(document.querySelector('.btn-option[data-group="sessions"].active').getAttribute('data-val'));
+
+        // ==========================================
+        // CIENCIA NUTRICIONAL (Rangos g/kg)
+        // ==========================================
+        let minProtMultiplier, maxProtMultiplier;
+        let minCarbMultiplier, maxCarbMultiplier;
+
+        // PROTEÍNA
+        if (objective === "muscle") {
+            // Superávit: menos riesgo de perder músculo, rango estándar
+            minProtMultiplier = 1.6;
+            maxProtMultiplier = 2.2;
+            
+            document.getElementById('protMinDesc').textContent = "mínimo para hipertrofia";
+            document.getElementById('protMaxDesc').textContent = "óptimo para crecimiento";
+        } else {
+            // Déficit (Bajar grasa): se requiere más proteína para proteger el músculo
+            minProtMultiplier = 2.0;
+            maxProtMultiplier = 2.4;
+            
+            document.getElementById('protMinDesc').textContent = "mínimo para no perder músculo";
+            document.getElementById('protMaxDesc').textContent = "óptimo durante el déficit";
+        }
+
+        // CARBOHIDRATOS (Basado en el volumen de entrenamiento semanal)
+        if (sessions <= 2) {
+            minCarbMultiplier = 2.5; maxCarbMultiplier = 3.5;
+        } else if (sessions === 3) {
+            minCarbMultiplier = 3.5; maxCarbMultiplier = 4.5;
+        } else if (sessions === 5) {
+            minCarbMultiplier = 4.5; maxCarbMultiplier = 5.5;
+        } else {
+            minCarbMultiplier = 5.5; maxCarbMultiplier = 7.0; // 6+ días
+        }
+
+        // Ajuste de carbohidratos si el objetivo es bajar grasa (se bajan ~1g/kg)
+        if (objective === "fatloss") {
+            minCarbMultiplier = Math.max(1.5, minCarbMultiplier - 1);
+            maxCarbMultiplier = Math.max(2.5, maxCarbMultiplier - 1);
+        }
+
+        // Cálculos finales (redondeados)
+        const protMin = Math.round(weight * minProtMultiplier);
+        const protMax = Math.round(weight * maxProtMultiplier);
+        
+        const carbMin = Math.round(weight * minCarbMultiplier);
+        const carbMax = Math.round(weight * maxCarbMultiplier);
+
+        // ==========================================
+        // PINTAR EN LA INTERFAZ
+        // ==========================================
+        
+        // Proteína
+        document.getElementById('protMain').textContent = `${protMin}–${protMax}`;
+        document.getElementById('protMin').textContent = protMin;
+        document.getElementById('protMax').textContent = protMax;
+
+        // Carbohidratos
+        document.getElementById('carbMain').textContent = `${carbMin}–${carbMax}`;
+        document.getElementById('carbMin').textContent = carbMin;
+        document.getElementById('carbMax').textContent = carbMax;
+
+        // Mostrar contenedor
+        const resultsContainer = document.getElementById('resultsContainer');
+        resultsContainer.style.display = 'block';
+
+        // Scroll suave hacia los resultados
+        setTimeout(() => {
+            resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+    }
+</script>
+
+</body>
+</html>
